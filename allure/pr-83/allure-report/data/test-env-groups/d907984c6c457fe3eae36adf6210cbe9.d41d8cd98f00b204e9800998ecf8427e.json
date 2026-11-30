@@ -1,0 +1,1 @@
+{"id":"d907984c6c457fe3eae36adf6210cbe9.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.archgate.rules.archunit.api.JsonTreeUsageRuleTest.unrestrictedClassIsNotChecked","name":"Classes not assignable to a restricted supertype are not checked","status":"passed","testResultsByEnv":{"default":"c676cc7f5e0fd4cf3cd30d95847de00f"}}
