@@ -1,0 +1,1 @@
+{"id":"2c3169fa9763cd1cf36dcf45ee43267c.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.archgate.rules.archunit.testrail.TestRailRulesTest.bothRulesShareOneLoad","name":"Both rules of one run share a single load of the index","status":"passed","testResultsByEnv":{"default":"4d7dd52cf598206c98c76604fe23c9f2"}}
