@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1](https://github.com/quokkify/archgate/compare/v0.4.0...v0.4.1) (2026-12-11)
+
+
+### 🧹 Chores
+
+* **template:** update shared project template ([#85](https://github.com/quokkify/archgate/issues/85)) ([4ddb65a](https://github.com/quokkify/archgate/commit/4ddb65a661bbbedccbc443c84fdb91d5062c0bcf))
+
 ## [0.4.0](https://github.com/quokkify/archgate/compare/v0.3.0...v0.4.0) (2026-11-24)
 
 <!-- project-toolkit:release-notes v2 -->
