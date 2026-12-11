@@ -1,0 +1,16 @@
+============================================================
+Architecture verification (2 rules, 3.3 s total)
+============================================================
+[PASS]  MAIN+TEST   3325 ms  No Thread.sleep
+[ERROR] MAIN+TEST   3305 ms  No legacy classes
+    Classes must not be named Legacy*
+    Violations (2):
+        - com.example.api.LegacyAccount
+        - com.example.tests.LegacyFlow
+Model build: ArchUnitContext 6 ms, main 1973 ms, test 1310 ms
+============================================================
+Gate FAILED: 2 rules, 1 error
+Failure policy (failOn=WARNING):
+  ERROR    fails the build
+  WARNING  fails the build
+  INFO     reported only

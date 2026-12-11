@@ -1,0 +1,14 @@
+============================================================
+Architecture verification (2 rules, 4.0 s total)
+============================================================
+[PASS]  MAIN+TEST   3964 ms  Changed files
+[SKIP]  MAIN+TEST     18 ms  Tracker token
+    External rules are switched off by archgate.offline=true.
+    Skipped because this is not a CI run (archgate.ci=false); in CI this fails the build.
+Model build: ArchUnitContext 7 ms, main 2572 ms, test 1371 ms
+============================================================
+Gate PASSED: 2 rules, no findings, 1 skipped
+Failure policy (failOn=WARNING):
+  ERROR    fails the build
+  WARNING  fails the build
+  INFO     reported only
