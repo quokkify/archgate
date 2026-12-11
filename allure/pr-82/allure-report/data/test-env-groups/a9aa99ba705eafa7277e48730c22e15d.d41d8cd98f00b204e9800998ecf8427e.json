@@ -1,1 +1,1 @@
-{"id":"a9aa99ba705eafa7277e48730c22e15d.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.archgate.rules.archunit.NoJavaUtilDateRuleTest.localDateTimePasses","name":"localDateTimePasses","status":"passed","testResultsByEnv":{"default":"a40cf34862967c0ab181c78ef613eea8"}}
+{"id":"a9aa99ba705eafa7277e48730c22e15d.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.archgate.rules.archunit.NoJavaUtilDateRuleTest.localDateTimePasses","name":"localDateTimePasses","status":"passed","testResultsByEnv":{"default":"5cc204efddbda0b9dc24fedd2578f91d"}}

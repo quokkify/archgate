@@ -1,1 +1,1 @@
-{"id":"9dbc936358631f8ad4e96efed9d701da.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.archgate.rules.archunit.MaxMethodParametersRuleTest.limitIsConfigurable","name":"limitIsConfigurable","status":"passed","testResultsByEnv":{"default":"1a43782ffed2b71874044513b9fb8f78"}}
+{"id":"9dbc936358631f8ad4e96efed9d701da.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.archgate.rules.archunit.MaxMethodParametersRuleTest.limitIsConfigurable","name":"limitIsConfigurable","status":"passed","testResultsByEnv":{"default":"6ce9d94b401e7df7972cc4a4230d394e"}}
