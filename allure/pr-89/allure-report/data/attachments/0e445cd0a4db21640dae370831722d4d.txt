@@ -1,0 +1,12 @@
+============================================================
+Architecture verification (2 rules, 3.2 s total)
+============================================================
+[PASS]  MAIN+TEST   3173 ms  Changed files
+[PASS]  MAIN+TEST   3172 ms  Tracker token
+Model build: ArchUnitContext 16 ms, main 2437 ms, test 707 ms
+============================================================
+Gate PASSED: 2 rules, no findings
+Failure policy (failOn=WARNING):
+  ERROR    fails the build
+  WARNING  fails the build
+  INFO     reported only
