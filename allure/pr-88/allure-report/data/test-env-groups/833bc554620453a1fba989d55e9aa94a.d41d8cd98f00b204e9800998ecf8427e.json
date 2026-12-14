@@ -1,0 +1,1 @@
+{"id":"833bc554620453a1fba989d55e9aa94a.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.archgate.rules.archunit.tms.RequiredTestAnnotationRuleTest.annotationOnOtherMethodDoesNotCompensate","name":"Annotation on another method does not compensate","status":"passed","testResultsByEnv":{"default":"8df10d91af5c2f8be9fd008dbc0f25d9"}}

@@ -1,0 +1,1 @@
+{"id":"2891d481ad8e2aef424a0c4f75e78672.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.archgate.rules.archunit.NoThreadSleepRuleTest.sleepInLambdaAndThroughStaticImportIsReported","name":"sleepInLambdaAndThroughStaticImportIsReported","status":"passed","testResultsByEnv":{"default":"a2cb7b0a366c0d523904bc3901426da1"}}

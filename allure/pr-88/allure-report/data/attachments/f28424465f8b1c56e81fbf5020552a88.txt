@@ -1,0 +1,12 @@
+============================================================
+Architecture verification (2 rules, 1.2 s total)
+============================================================
+[PASS]  MAIN+TEST   1215 ms  No Thread.sleep
+[PASS]  MAIN         895 ms  No console output
+Model build: ArchUnitContext 1 ms, main 781 ms, test 320 ms
+============================================================
+Gate PASSED: 2 rules, no findings
+Failure policy (failOn=WARNING):
+  ERROR    fails the build
+  WARNING  fails the build
+  INFO     reported only
