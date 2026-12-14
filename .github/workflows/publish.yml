@@ -41,7 +41,7 @@ jobs:
             exit 1
           fi
       - name: Check out the release commit
-        uses: quokkify/ci-kit/actions/checkout@38c617bfae5d9c621b7aa3b78bd4445902f82043 # v4.5.3
+        uses: quokkify/ci-kit/actions/checkout@339bb1e55f5e982ea4147ac77efe9dca0795665a # v4.6.0
         with:
           ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/tags/{0}', inputs.tag) || github.event.workflow_run.head_sha }}
           fetch-depth: 0

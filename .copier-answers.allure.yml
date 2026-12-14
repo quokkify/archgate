@@ -1,8 +1,8 @@
-_commit: v4.5.3
+_commit: v4.6.0
 _src_path: https://github.com/quokkify/ci-kit.git
 module: allure
 project_name: archgate
-toolkit_version: v4.5.3
+toolkit_version: v4.6.0
 allure_source: component
 allure_publish_pages: true
 allure_pages_url: https://quokkify.github.io/archgate
@@ -15,3 +15,4 @@ allure_external_artifact_prefix: allure-results-
 allure_external_artifact_min_count: 1
 allure_external_artifact_max_count: 50
 allure_categories_file: ""
+allure_pages_publisher: action
