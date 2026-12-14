@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.4.1](https://github.com/quokkify/archgate/compare/v0.4.0...v0.4.1) (2026-12-14)
+
+
+### 🧹 Chores
+
+* **template:** update shared project template ([#85](https://github.com/quokkify/archgate/issues/85)) ([4ddb65a](https://github.com/quokkify/archgate/commit/4ddb65a661bbbedccbc443c84fdb91d5062c0bcf))
+* **template:** update shared project template ([#88](https://github.com/quokkify/archgate/issues/88)) ([e7e51f4](https://github.com/quokkify/archgate/commit/e7e51f46e7f9e23efabdeaa4dd5b9e5835791f15))
+* **template:** update shared project template ([#89](https://github.com/quokkify/archgate/issues/89)) ([da48dec](https://github.com/quokkify/archgate/commit/da48decc1bd92e779be464bda5639a1bdbc6caa7))
+* **template:** update shared project template ([#90](https://github.com/quokkify/archgate/issues/90)) ([1dd423b](https://github.com/quokkify/archgate/commit/1dd423b030d7ab79717650d00060c38929a12b03))
+
 ## [0.4.0](https://github.com/quokkify/archgate/compare/v0.3.0...v0.4.0) (2026-11-24)
 
 <!-- project-toolkit:release-notes v2 -->
