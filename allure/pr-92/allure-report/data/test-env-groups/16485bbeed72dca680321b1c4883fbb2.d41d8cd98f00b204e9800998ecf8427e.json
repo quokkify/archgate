@@ -1,0 +1,1 @@
+{"id":"16485bbeed72dca680321b1c4883fbb2.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.archgate.rules.archunit.testrail.IndexLoaderTest.deletedForeignCaseIsDeleted","name":"A deleted case of another project is deleted, not foreign or missing","status":"passed","testResultsByEnv":{"default":"bcaf85503a1f75c805320c24b7c0b4a0"}}

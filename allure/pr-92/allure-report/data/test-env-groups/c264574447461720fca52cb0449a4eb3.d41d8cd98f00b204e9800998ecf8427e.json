@@ -1,0 +1,1 @@
+{"id":"c264574447461720fca52cb0449a4eb3.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.archgate.rules.archunit.testrail.TestRailRulesTest.differentAutomationFieldsDoNotShareALoad","name":"Rules naming different automation fields cannot share a load","status":"passed","testResultsByEnv":{"default":"22950e28e5564a90fc5b6833feaa2b15"}}

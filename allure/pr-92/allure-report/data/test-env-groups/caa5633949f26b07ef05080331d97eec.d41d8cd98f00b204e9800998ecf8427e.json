@@ -1,0 +1,1 @@
+{"id":"caa5633949f26b07ef05080331d97eec.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.archgate.rules.archunit.NoDeprecatedApiUsageRuleTest.constructorOfDeprecatedClassIsReported","name":"constructorOfDeprecatedClassIsReported","status":"passed","testResultsByEnv":{"default":"c353ee12d6e07bd12caa288c59292e6a"}}
