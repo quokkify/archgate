@@ -34,7 +34,7 @@ Maven: `-Darchgate.skip`. Gradle: `-Parchgate.skip=true`, unless the build scrip
 
 ### How do I try a change that is not released yet?
 
-Check out the branch and publish it to your local Maven repository with `./gradlew publishToMavenLocal`, then depend on the version in `version.txt` with the `-SNAPSHOT` suffix. The repository does not publish snapshots.
+Every green build of `dev` is published as `dev-SNAPSHOT` to the Maven Central snapshot repository; [Releasing](releasing.md#snapshots) shows the repository to add. For a change that is not on `dev` yet, check out the branch, publish it to your local Maven repository with `./gradlew publishToMavenLocal` and depend on `dev-SNAPSHOT`.
 
 ---
 
@@ -132,9 +132,9 @@ The whole repository builds with Gradle, including the Maven plugin, whose descr
 
 The plugin descriptor carries `<requiredMavenVersion>3.9.0</requiredMavenVersion>`, and `PluginDescriptorTest` fails the build if it disappears or moves by accident. The repository's integration tests run against a newer Maven 3.9.x distribution; that does not affect consumers.
 
-### What does the version `-SNAPSHOT` mean?
+### What does the version `dev-SNAPSHOT` mean?
 
-`version.txt` holds the last released version. A normal build appends `-SNAPSHOT`; a release build passes `-Prelease=true` and uses the version as is. No version is bumped by hand.
+It is the version of every build that is not a release: the latest state of `dev`, or a local build. `version.txt` holds the last released version, and a release build passes `-Prelease=true` to use it. No version is bumped by hand.
 
 ---
 
@@ -142,7 +142,7 @@ The plugin descriptor carries `<requiredMavenVersion>3.9.0</requiredMavenVersion
 
 ### How is a release made?
 
-Release Please opens a release pull request from the commit history; merging it tags `vX.Y.Z` and creates the GitHub Release, and a publishing workflow then uploads the artifacts. See [Releasing](releasing.md).
+The `Release` workflow cuts `release/X.Y.Z` from `dev` and opens a release pull request into `main`; merging it tags `vX.Y.Z` and creates the GitHub Release, and the same run publishes the artifacts and merges the release back into `dev`. See [Releasing](releasing.md).
 
 ### What is the first version?
 

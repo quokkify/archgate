@@ -1,50 +1,89 @@
 # Releasing
 
+ArchGate releases through the branch flow of the shared toolkit. The "Releasing" chapter of [ci-kit.md](ci-kit.md#releasing) is the reference for the `Release` workflow; this page covers what is specific to ArchGate: the version files, what is published where, snapshots and recovery.
+
 ## How it works
 
 ```
-feature branch ──PR──► main ──► Release Please opens "release PR" ──merge──► tag vX.Y.Z + GitHub Release ──► publish.yml
+feature branch ──squash──► dev ──Release workflow──► release/X.Y.Z ──merge commit──► main
+                                                                                       │
+            back-merge/vX.Y.Z into dev ◄── publish.yml ◄── tag vX.Y.Z + GitHub Release ◄┘
 ```
 
-- `main` is the only long-lived branch. Every change reaches it through a pull request.
-- Commits follow [Conventional Commits](https://www.conventionalcommits.org/). Release Please (single-package mode) reads them and keeps one open **release PR** that updates `version.txt`, its manifest and the changelog.
-- The release PR also updates the version in the snippets of `README.md` and `docs/configuration.md`: each such code block sits between `<!-- x-release-please-start-version -->` and `<!-- x-release-please-end -->`, which Release Please reads as `extra-files` with the `generic` updater. Wrap a new snippet that names the ArchGate version the same way.
-- `version.txt` holds the last released version, `0.0.0` before the first release. Between releases builds are `X.Y.Z-SNAPSHOT`.
-- Merging the release PR creates the tag `vX.Y.Z` and the GitHub Release.
-- The tag does not trigger publishing directly. A release created with the workflow `GITHUB_TOKEN` does not fire `release` events, so the project-local workflow `publish.yml` is triggered by `workflow_run` of the Release Please workflow instead. It:
-  1. checks out the commit the Release Please run built (`workflow_run.head_sha`) and looks for a `vX.Y.Z` tag on it; a run without a release tag, such as an ordinary push to `main`, ends quietly without publishing;
-  2. asserts that `v$(cat version.txt)` equals the tag;
-  3. builds the release without secrets (`build -PfixtureTools=gradle`: the end-to-end test runs only its Gradle half, since CI already ran the Maven half and the comparison on `main`);
-  4. runs `publishAndReleaseToMavenCentral` for all artifacts, signed, and waits until Central reports the deployment as published (up to an hour, set by `SONATYPE_CLOSE_TIMEOUT_SECONDS`; the plugin default of 15 minutes is often too short);
-  5. only then runs `publishPlugins` to the Gradle Plugin Portal, so the Portal never points at artifacts that are not on Central yet.
-- The secrets are passed only to the publishing step, and the job runs in the `release` environment. Before the build, a check step fails the run and names every required secret that is not set.
-- A release build (`-Prelease=true`) refuses to publish without the signing key and stops with a message that names the missing `signingInMemoryKey` property; an empty value counts as missing.
-- To publish by hand, run the workflow with `workflow_dispatch` and the tag, for example `v0.1.0`. A tag that does not exist fails the run.
-
-## First release
-
-The first version is `0.1.0`. It is forced by a commit whose message contains the footer `Release-As: 0.1.0`:
-
-```
-git commit --allow-empty -m "chore: release 0.1.0" -m "Release-As: 0.1.0"
-```
-
-After that, Release Please derives versions from the commit types: `fix` bumps the patch, `feat` the minor, a breaking change (`!` or a `BREAKING CHANGE` footer) the major.
+- Work lands on `dev` through squash-merged pull requests. `main` holds the last release and changes only through release pull requests (and their hotfixes).
+- Commits follow [Conventional Commits](https://www.conventionalcommits.org/). The `Release` workflow reads the commit types to choose the next version: `fix` bumps the patch, `feat` the minor, a breaking change (`!` or a `BREAKING CHANGE` footer) the major; while the version is `0.x`, a breaking change bumps the minor. `feat`, `fix`, `deps`, `perf`, `refactor`, `revert` and `chore` appear in the changelog.
+- The release commit `chore(release): X.Y.Z` on `release/X.Y.Z` writes the new `CHANGELOG.md` section and the version files: `version.txt`, and the snippets of `README.md` and `docs/configuration.md` that sit between `<!-- x-release-please-start-version -->` and `<!-- x-release-please-end -->`. Wrap a new snippet that names the ArchGate version the same way. The marker names are kept from the previous tooling; the release engine reads the same markers.
+- `version.txt` holds the last released version on `main`, and on `dev` once the back-merge is in. A release build (`-Prelease=true`) uses it as is; every other build has the fixed version `dev-SNAPSHOT`.
 
 ## Normal release
 
-1. Merge the changes into `main` through pull requests.
-2. Open the release PR that Release Please maintains and check the changelog and the new version.
-3. Merge it. The tag and the GitHub Release are created.
-4. `publish.yml` publishes and releases the artifacts on Maven Central, then publishes the Gradle plugin. Watch the run; when it is green, the release is out.
+1. Run the `Release` workflow from `dev` (`gh workflow run release.yml --ref dev -f bump=auto`). Use `dry-run: true` first to see the version and the notes in the job summary without changing anything.
+2. It pushes `release/X.Y.Z` and opens the pull request `Release X.Y.Z` into `main`. Review the notes; when `Release guard` and the required checks are green, merge it with a **merge commit**.
+3. The push to `main` tags the merge commit `vX.Y.Z` and creates the GitHub Release.
+4. The same run calls [`publish.yml`](../.github/workflows/publish.yml) with the version, the tag and the tagged commit. It:
+   1. checks that the version is `X.Y.Z`, that the tag is `vX.Y.Z` and points at the checked-out commit, that this commit is on `main`, and that `version.txt` holds the version;
+   2. checks that every secret it needs is set and names the missing ones;
+   3. builds the release (`build -PfixtureTools=gradle -Prelease=true`: the end-to-end test runs only its Gradle half, since CI already ran the Maven half and the comparison on the release pull request);
+   4. runs `publishAndReleaseToMavenCentral` for all artifacts, signed, and waits until Central reports the deployment as published (up to an hour, set by `SONATYPE_CLOSE_TIMEOUT_SECONDS`; the plugin default of 15 minutes is often too short);
+   5. only then runs `publishPlugins` to the Gradle Plugin Portal, so the Portal never points at artifacts that are not on Central yet.
+5. Only when publication succeeded does the run open `back-merge/vX.Y.Z` into `dev`, which merges by itself. The next release can be cut once it has merged.
 
-## Fix something before the release is out
+A release build refuses to publish without the signing key and stops with a message that names the missing `signingInMemoryKey` property; an empty value counts as missing.
 
-The release PR is only a proposal. Merge the fix into `main` through a normal pull request; Release Please updates the release PR by itself. Nothing is cherry-picked.
+Fixing something before the release is out, cancelling a release and hotfixing a released version are described in [ci-kit.md](ci-kit.md#fix-before-release).
 
-## Hotfix an already released version
+## Snapshots
 
-Release Please releases from `main`, and maintenance branches are not supported. Merge the fix into `main` as a `fix:` pull request and merge the next release PR. If `main` holds unreleased work that must not ship yet, keep that work out of `main` until it is ready, for example in an unmerged pull request.
+After every green `Validate` run for a push to `dev`, `publish.yml` uploads that commit as `dev-SNAPSHOT` to the Maven Central snapshot repository. It publishes nothing, and says why in a notice, when `Validate` failed, ran for a pull request, another branch or another repository, or built a commit that is no longer the tip of `dev`. Snapshots go to Maven Central only: the Gradle Plugin Portal takes no snapshots, so the Gradle plugin snapshot is resolved from the same Maven repository. Snapshots never create tags or GitHub Releases, and a snapshot and a release never cancel each other.
+
+Every artifact is published as `dev.quokkify.archgate:<artifact>:dev-SNAPSHOT`. Snapshots are not on Maven Central itself; add the snapshot repository:
+
+```xml
+<repositories>
+  <repository>
+    <id>central-snapshots</id>
+    <url>https://central.sonatype.com/repository/maven-snapshots/</url>
+    <releases><enabled>false</enabled></releases>
+    <snapshots><enabled>true</enabled></snapshots>
+  </repository>
+</repositories>
+<pluginRepositories>
+  <pluginRepository>
+    <id>central-snapshots</id>
+    <url>https://central.sonatype.com/repository/maven-snapshots/</url>
+    <releases><enabled>false</enabled></releases>
+    <snapshots><enabled>true</enabled></snapshots>
+  </pluginRepository>
+</pluginRepositories>
+```
+
+```kotlin
+// settings.gradle.kts
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        maven("https://central.sonatype.com/repository/maven-snapshots/") {
+            mavenContent { snapshotsOnly() }
+        }
+    }
+}
+
+// build.gradle.kts
+plugins {
+    id("dev.quokkify.archgate") version "dev-SNAPSHOT"
+}
+
+repositories {
+    mavenCentral()
+    maven("https://central.sonatype.com/repository/maven-snapshots/") {
+        mavenContent { snapshotsOnly() }
+    }
+}
+```
+
+`dev-SNAPSHOT` jars stamp `Archgate-Api-Version: dev-SNAPSHOT`, which counts as newer than every release ([ADR 0002](adr/0002-api-version-manifest.md)): a rule library built against a snapshot needs a snapshot plugin.
+
+To try a change that is not on `dev` yet, publish it to your local Maven repository with `./gradlew publishToMavenLocal` and depend on `dev-SNAPSHOT`.
 
 ## Rolling back a bad release
 
@@ -53,24 +92,37 @@ Treat a published version as immutable. Never redeploy, delete or re-tag `X.Y.Z`
 | Goal | What to do |
 |---|---|
 | Unblock consumers right now | They pin the previous version, for example `1.4.1`. |
-| Withdraw the change | Merge a `fix:` commit that reverts it into `main`, then merge the release PR. Consumers move to `1.4.3`. |
+| Withdraw the change | Merge a `fix:` commit that reverts it into `dev` and release; if `dev` holds work that must not ship yet, hotfix from `main` as [ci-kit.md](ci-kit.md#hotfix) describes. Consumers move to `1.4.3`. |
 
-Do not move or reuse a tag. If a release never published because `publish.yml` failed after the tag was created, fix the cause and publish the same tag again (see the next section); do not create a new tag for the same version.
+Do not move or reuse a tag. If a release never published because `publish.yml` failed after the tag was created, publish the same tag (see the next section); do not create a new tag for the same version.
 
-## When `publish.yml` fails
+## When publishing fails
 
-| Step failed | What to do |
-|---|---|
-| Tag assertion | `version.txt` and the tag disagree. Do not publish. Fix the release PR flow, then release the next patch. |
-| Build the release | Nothing was published. Fix the cause on `main` and release the next patch, or, if the failure was transient, re-run the failed run. |
-| `publishAndReleaseToMavenCentral` | If Central did not publish the deployment, nothing was released: fix the cause (credentials, signing key, namespace) and re-run the failed run. If the deployment was published but the wait timed out, check the Central Portal and continue as in the next row. |
-| `publishPlugins` | Maven Central already has the release, so re-running the whole run would fail on the existing version. Fix the Plugin Portal credentials, then run the workflow by hand with the tag and `plugin-portal-only` checked. |
+Neither Maven Central nor the Gradle Plugin Portal accepts the same version twice, so recovery depends on how far the run got. When the `publish` job fails, the Release run skips the back-merge.
 
-If the publish can never succeed and you abandon `X.Y.Z`, release the next patch.
+**Maven Central does not have `X.Y.Z`** (the run failed in the identity check, the secrets check, the build, or `publishAndReleaseToMavenCentral` before Central published the deployment; check the Central Portal when unsure):
+
+- Fix the cause outside the code (credentials, signing key, namespace, a transient error), then open the failed Release run and choose **Re-run failed jobs**. Publication runs again, then the back-merge.
+- If the cause is in the code at the tag, `X.Y.Z` can never be published: abandon it and release the next patch with the fix. The back-merge of `X.Y.Z` is still needed; do it by hand as below.
+
+**Maven Central has `X.Y.Z`** (the Plugin Portal step failed, or the job timed out while Central was publishing the deployment):
+
+1. Do not re-run the Release run: it would upload `X.Y.Z` to Central again, which Central rejects.
+2. Fix the Plugin Portal credentials if they caused the failure, then run `Publish` by hand from `dev` with the tag and `plugin-portal-only` checked:
+
+   ```bash
+   gh workflow run publish.yml --ref dev -f tag=vX.Y.Z -f plugin-portal-only=true
+   ```
+
+   If the Plugin Portal already has `X.Y.Z`, skip this step.
+3. Do the back-merge by hand, as the "When a job fails" table of [ci-kit.md](ci-kit.md#when-a-job-fails) describes for a pending back-merge: create `back-merge/vX.Y.Z` at `origin/main` with an empty commit `chore(release): back-merge X.Y.Z`, push it, open its pull request into `dev` and merge it with a merge commit.
+
+A manual run of `Publish` with a tag and without `plugin-portal-only` publishes to Central and the Plugin Portal, as a release run does; use it only for a tag that neither has.
 
 ## Prerequisites (one-time, owner actions)
 
-- Verify the `dev.quokkify` namespace in the Central Portal (DNS TXT record).
+- Verify the `dev.quokkify` namespace in the Central Portal (DNS TXT record) and enable snapshots for it (**Namespaces** → **Enable SNAPSHOTs**); otherwise the snapshot upload is rejected.
 - Create a Gradle Plugin Portal API key.
-- Create the `release` environment and add its secrets (organization secrets shared with this repository work too; an environment secret of the same name overrides them): GPG signing key and passphrase (`SIGNING_IN_MEMORY_KEY`, `SIGNING_IN_MEMORY_KEY_PASSWORD`), and the key ID (`SIGNING_IN_MEMORY_KEY_ID`) when the signing key is a subkey, Central Portal token (`MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`), Plugin Portal key and secret (`GRADLE_PUBLISH_KEY`, `GRADLE_PUBLISH_SECRET`).
-- Protect `main`: pull requests only, with the required status checks.
+- The Central Portal token (`MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`) and the GPG signing key and passphrase (`SIGNING_IN_MEMORY_KEY`, `SIGNING_IN_MEMORY_KEY_PASSWORD`, and `SIGNING_IN_MEMORY_KEY_ID` when the key is a subkey) are organization secrets shared with this repository. The Plugin Portal key and secret (`GRADLE_PUBLISH_KEY`, `GRADLE_PUBLISH_SECRET`) are secrets of the `release` environment; an environment secret overrides an organization secret of the same name. The Release workflow passes them to `publish.yml` with `secrets: inherit`.
+- If the `release` environment restricts its deployment branches, allow `main` (release runs) and `dev` (snapshots and manual runs).
+- The `Release` workflow's GitHub App, branches and rulesets are described in the one-time setup of [ci-kit.md](ci-kit.md#one-time-setup).
