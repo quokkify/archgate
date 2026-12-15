@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.4.1](https://github.com/quokkify/archgate/compare/v0.4.0...v0.4.1) (2026-12-15)
+
+<!-- project-toolkit:release-notes v2 source=5d8b7f3d11660ae7d303d939fea0178155447840 -->
+**At a glance:** 5 internal
+
+<details><summary>Internal changes (5 PRs)</summary>
+
+**Maintenance**
+
+- **release:** switch to the dev → main release flow ([#91](https://github.com/quokkify/archgate/pull/91))
+- **template:** update shared project template ([#85](https://github.com/quokkify/archgate/pull/85), [#88](https://github.com/quokkify/archgate/pull/88)–[#90](https://github.com/quokkify/archgate/pull/90))
+
+</details>
+
 ## [0.4.0](https://github.com/quokkify/archgate/compare/v0.3.0...v0.4.0) (2026-11-24)
 
 <!-- project-toolkit:release-notes v2 -->

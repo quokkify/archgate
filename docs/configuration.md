@@ -19,7 +19,7 @@ The Maven plugin is the goal `check` of `dev.quokkify.archgate:archgate-maven-pl
 ```groovy
 plugins {
     id 'java'
-    id 'dev.quokkify.archgate' version '0.4.0'
+    id 'dev.quokkify.archgate' version '0.4.1'
 }
 
 archgate {
@@ -119,7 +119,7 @@ Maven:
     <dependency>
       <groupId>dev.quokkify.archgate</groupId>
       <artifactId>archgate-bom</artifactId>
-      <version>0.4.0</version>
+      <version>0.4.1</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>
@@ -133,7 +133,7 @@ Gradle:
 <!-- x-release-please-start-version -->
 ```groovy
 dependencies {
-    testImplementation platform('dev.quokkify.archgate:archgate-bom:0.4.0')
+    testImplementation platform('dev.quokkify.archgate:archgate-bom:0.4.1')
 }
 ```
 <!-- x-release-please-end -->
@@ -152,7 +152,7 @@ Maven:
   <configuration>
     <archive>
       <manifestEntries>
-        <Archgate-Api-Version>0.4.0</Archgate-Api-Version>
+        <Archgate-Api-Version>0.4.1</Archgate-Api-Version>
       </manifestEntries>
     </archive>
   </configuration>
@@ -166,7 +166,7 @@ Gradle:
 ```groovy
 tasks.named('jar') {
     manifest {
-        attributes('Archgate-Api-Version': '0.4.0')
+        attributes('Archgate-Api-Version': '0.4.1')
     }
 }
 ```
@@ -174,7 +174,7 @@ tasks.named('jar') {
 
 `archgate-api` declares its own version the same way, and so does every `archgate-rules-*` jar. Before any rule is created, the engine compares each library's value with the running `archgate-api`. If a library needs a newer API, or its value is not a version, the build fails and names the jar. See [ADR 0002](adr/0002-api-version-manifest.md) for the reasoning.
 
-- Format: `X.Y.Z` or `dev-SNAPSHOT`. `dev-SNAPSHOT` counts as newer than every release. Release builds of ArchGate stamp the release version; every `-SNAPSHOT` build stamps `dev-SNAPSHOT`.
+- Format: `X.Y.Z` or `dev-SNAPSHOT`. `dev-SNAPSHOT` counts as newer than every release. Release builds of ArchGate stamp the release version; every other build stamps `dev-SNAPSHOT`.
 - A plugin that is newer than the value keeps working. Before raising the value, go through the checklist below.
 - A rule is checked together with its superclasses, so a subclass of a built-in rule in your module still checks the `archgate-rules-*` jar it extends. Jars without the attribute are not checked.
 
