@@ -1,6 +1,6 @@
 #!/bin/sh
-# Runs the shell of the "Resolve" and "Verify publication identity" steps of
-# .github/workflows/publish.yml against a throwaway repository and a stubbed gh.
+# Runs the shell of the resolve, identity, secrets, Gradle version and snapshot upload steps of
+# .github/workflows/publish.yml against a throwaway repository, a stubbed gh and a stubbed gradlew.
 set -u
 
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -25,7 +25,10 @@ step_script() {
 
 step_script 'Resolve channel, version and commit' >"$work/resolve.sh"
 step_script 'Verify publication identity' >"$work/identity.sh"
-for script in resolve.sh identity.sh; do
+step_script 'Check the publishing secrets' >"$work/secrets.sh"
+step_script 'Check the version Gradle publishes' >"$work/gradle-version.sh"
+step_script 'Publish the snapshot to Maven Central' >"$work/snapshot-upload.sh"
+for script in resolve.sh identity.sh secrets.sh gradle-version.sh snapshot-upload.sh; do
     if [ ! -s "$work/$script" ]; then
         echo "FAIL: cannot extract $script from $workflow" >&2
         exit 1
@@ -152,6 +155,78 @@ identity "$release_sha" release 1.2.3 v1.2.3 "$dev_sha"; expect "checkout that i
 identity "$dev_sha" snapshot dev-SNAPSHOT "" "$dev_sha"; expect "snapshot passes" 0 $?
 identity "$dev_sha" snapshot 1.2.3 "" "$dev_sha"; expect "snapshot with a release version fails" 1 $?
 identity "$dev_sha" other dev-SNAPSHOT "" "$dev_sha"; expect "unknown channel fails" 1 $?
+
+# secrets: every name is set unless overridden with NAME=
+secrets() {
+    env MAVEN_CENTRAL_USERNAME=u MAVEN_CENTRAL_PASSWORD=p SIGNING_IN_MEMORY_KEY=k GRADLE_PUBLISH_KEY=g \
+        GRADLE_PUBLISH_SECRET=s PLUGIN_PORTAL_ONLY=false "$@" sh "$work/secrets.sh" >/dev/null 2>&1
+}
+secrets CHANNEL=release; expect "release with every secret passes" 0 $?
+secrets CHANNEL=release GRADLE_PUBLISH_KEY=; expect "release without the Plugin Portal key fails" 1 $?
+secrets CHANNEL=release MAVEN_CENTRAL_PASSWORD=; expect "release without the Central token fails" 1 $?
+secrets CHANNEL=release PLUGIN_PORTAL_ONLY=true MAVEN_CENTRAL_USERNAME= MAVEN_CENTRAL_PASSWORD=
+expect "Plugin Portal only run without the Central token passes" 0 $?
+secrets CHANNEL=release PLUGIN_PORTAL_ONLY=true SIGNING_IN_MEMORY_KEY=
+expect "Plugin Portal only run without the signing key fails" 1 $?
+secrets CHANNEL=snapshot GRADLE_PUBLISH_KEY= GRADLE_PUBLISH_SECRET=; expect "snapshot without Plugin Portal secrets passes" 0 $?
+secrets CHANNEL=snapshot SIGNING_IN_MEMORY_KEY=; expect "snapshot without the signing key fails" 1 $?
+
+# A stub gradlew: logs its arguments and prints the version of a release build or of any other build.
+gradle_dir=$work/gradle
+mkdir -p "$gradle_dir"
+cat >"$gradle_dir/gradlew" <<'STUB'
+#!/bin/sh
+echo "$*" >>"$GRADLEW_LOG"
+case " $* " in
+*" properties "*)
+    case " $* " in
+    *" -Prelease=true "*) echo "version: $STUB_RELEASE_VERSION" ;;
+    *) echo "version: $STUB_OTHER_VERSION" ;;
+    esac
+    echo "group: dev.quokkify.archgate"
+    ;;
+esac
+STUB
+chmod +x "$gradle_dir/gradlew"
+
+# Arguments: the extracted step, then NAME=value overrides of its environment.
+gradle_step() {
+    script=$1
+    shift
+    : >"$work/gradlew.log"
+    (cd "$gradle_dir" && env PATH="$work/bin:$PATH" GRADLEW_LOG="$work/gradlew.log" GITHUB_REPOSITORY=quokkify/archgate \
+        STUB_RELEASE_VERSION=1.2.3 STUB_OTHER_VERSION=dev-SNAPSHOT GH_TIP= SIGNING_IN_MEMORY_KEY_ID= "$@" \
+        bash "$work/$script" >/dev/null 2>&1)
+}
+
+gradle_step gradle-version.sh CHANNEL=release VERSION=1.2.3
+expect "release whose Gradle version is the release version passes" 0 $?
+gradle_step gradle-version.sh CHANNEL=release VERSION=1.2.3 STUB_RELEASE_VERSION=1.2.4
+expect "release whose Gradle version differs fails" 1 $?
+gradle_step gradle-version.sh CHANNEL=release VERSION=1.2.3 STUB_RELEASE_VERSION=dev-SNAPSHOT
+expect "release that Gradle would publish as dev-SNAPSHOT fails" 1 $?
+gradle_step gradle-version.sh CHANNEL=snapshot VERSION=dev-SNAPSHOT
+expect "snapshot whose Gradle version is dev-SNAPSHOT passes" 0 $?
+gradle_step gradle-version.sh CHANNEL=snapshot VERSION=dev-SNAPSHOT STUB_OTHER_VERSION=1.2.3
+expect "snapshot that Gradle would publish as a release version fails" 1 $?
+gradle_step gradle-version.sh CHANNEL=snapshot VERSION=dev-SNAPSHOT STUB_OTHER_VERSION=
+expect "snapshot without a Gradle version fails" 1 $?
+
+gradle_step snapshot-upload.sh SNAPSHOT_SHA="$dev_sha"; expect "snapshot of the dev tip uploads" 0 $?
+if grep -Fxq publishToMavenCentral "$work/gradlew.log"; then
+    echo "ok: snapshot of the dev tip runs publishToMavenCentral"
+else
+    echo "FAIL: snapshot of the dev tip did not run publishToMavenCentral" >&2
+    fails=$((fails + 1))
+fi
+gradle_step snapshot-upload.sh SNAPSHOT_SHA="$dev_sha" GH_TIP="$release_sha"
+expect "snapshot overtaken while queued exits cleanly" 0 $?
+if [ -s "$work/gradlew.log" ]; then
+    echo "FAIL: snapshot overtaken while queued still ran Gradle" >&2
+    fails=$((fails + 1))
+else
+    echo "ok: snapshot overtaken while queued uploads nothing"
+fi
 
 if [ "$fails" -ne 0 ]; then
     echo "$fails check(s) failed" >&2

@@ -144,7 +144,8 @@ jobs:
     runs-on: ubuntu-latest
     environment: release
     timeout-minutes: 90
-    # One group per release tag and one for all snapshots; neither cancels the other or itself.
+    # One group per release tag and one for all snapshots. A running job is never cancelled, but a group
+    # holds one running and one pending job: a newer pending job replaces an older pending one.
     concurrency:
       group: publish-${{ needs.resolve.outputs.channel == 'release' && needs.resolve.outputs.tag || 'snapshot' }}
       cancel-in-progress: false
@@ -222,9 +223,10 @@ jobs:
           GRADLE_PUBLISH_KEY: ${{ secrets.GRADLE_PUBLISH_KEY }}
           GRADLE_PUBLISH_SECRET: ${{ secrets.GRADLE_PUBLISH_SECRET }}
         run: |
-          required=""
+          # A release build refuses every publishing task, publishPlugins included, without the signing key.
+          required="SIGNING_IN_MEMORY_KEY"
           if [ "$PLUGIN_PORTAL_ONLY" != "true" ]; then
-            required="MAVEN_CENTRAL_USERNAME MAVEN_CENTRAL_PASSWORD SIGNING_IN_MEMORY_KEY"
+            required="$required MAVEN_CENTRAL_USERNAME MAVEN_CENTRAL_PASSWORD"
           fi
           if [ "$CHANNEL" = "release" ]; then
             required="$required GRADLE_PUBLISH_KEY GRADLE_PUBLISH_SECRET"
@@ -245,6 +247,22 @@ jobs:
           java-version: "21"
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      # Gradle derives its version on its own; it must be the one resolved above, invoked as the upload is.
+      - name: Check the version Gradle publishes
+        env:
+          CHANNEL: ${{ needs.resolve.outputs.channel }}
+          VERSION: ${{ needs.resolve.outputs.version }}
+        run: |
+          set -euo pipefail
+          if [[ "$CHANNEL" == "release" ]]; then
+            actual="$(./gradlew -q properties -Prelease=true | sed -n 's/^version: //p')"
+          else
+            actual="$(./gradlew -q properties | sed -n 's/^version: //p')"
+          fi
+          test "$actual" = "$VERSION" || {
+            echo "::error::Gradle would publish version '$actual', expected $VERSION" >&2
+            exit 1
+          }
       - name: Build the release
         if: needs.resolve.outputs.channel == 'release'
         run: ./gradlew build -PfixtureTools=gradle -Prelease=true
@@ -273,12 +291,21 @@ jobs:
       - name: Publish the snapshot to Maven Central
         if: needs.resolve.outputs.channel == 'snapshot'
         env:
+          GH_TOKEN: ${{ github.token }}
+          SNAPSHOT_SHA: ${{ needs.resolve.outputs.ref }}
           ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
           ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
           ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_IN_MEMORY_KEY }}
           ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_IN_MEMORY_KEY_PASSWORD }}
           SIGNING_IN_MEMORY_KEY_ID: ${{ secrets.SIGNING_IN_MEMORY_KEY_ID }}
         run: |
+          set -euo pipefail
+          # The job may have waited in the snapshot queue; a newer dev commit publishes its own snapshot.
+          tip="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/dev" --jq .object.sha)"
+          if [ "$SNAPSHOT_SHA" != "$tip" ]; then
+            echo "::notice::No snapshot published: $SNAPSHOT_SHA is no longer the tip of dev ($tip)"
+            exit 0
+          fi
           if [ -n "$SIGNING_IN_MEMORY_KEY_ID" ]; then
             export ORG_GRADLE_PROJECT_signingInMemoryKeyId="$SIGNING_IN_MEMORY_KEY_ID"
           fi

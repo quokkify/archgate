@@ -55,5 +55,5 @@ def publishWorkflowTest = tasks.register('publishWorkflowTest', Exec) {
 }
 
 tasks.named('check') {
-    dependsOn denylistHookTest, publishWorkflowTest
+    dependsOn denylistHookTest, publishWorkflowTest, gradle.includedBuild('build-logic').task(':test')
 }
