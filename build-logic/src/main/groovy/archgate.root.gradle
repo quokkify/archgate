@@ -7,7 +7,7 @@ def isRelease = providers.gradleProperty('release').map { it == 'true' }.getOrEl
 
 allprojects {
     group = 'dev.quokkify.archgate'
-    version = isRelease ? baseVersion : "${baseVersion}-SNAPSHOT"
+    version = ArchgateVersions.projectVersion(baseVersion, isRelease)
 }
 
 def itRepoDir = layout.buildDirectory.dir('it-repo')
@@ -47,6 +47,13 @@ def denylistHookTest = tasks.register('denylistHookTest', Exec) {
     commandLine 'sh', 'scripts/test-pre-push-denylist.sh'
 }
 
+def publishWorkflowTest = tasks.register('publishWorkflowTest', Exec) {
+    group = 'verification'
+    description = 'Exercises the resolve and identity checks of .github/workflows/publish.yml.'
+    inputs.files('.github/workflows/publish.yml', 'scripts/test-publish-workflow.sh')
+    commandLine 'sh', 'scripts/test-publish-workflow.sh'
+}
+
 tasks.named('check') {
-    dependsOn denylistHookTest
+    dependsOn denylistHookTest, publishWorkflowTest
 }
