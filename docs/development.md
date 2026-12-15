@@ -78,7 +78,7 @@ Without the property the task is skipped. The test copies `src/test/resources/te
 
 ## Version
 
-`version.txt` holds the last released version (`0.0.0` before the first release). A normal build appends `-SNAPSHOT`. A release build passes `-Prelease=true` and uses the version as is. Jars stamp `Archgate-Api-Version` in their manifest: the release version for release builds, `dev-SNAPSHOT` for every `-SNAPSHOT` build.
+`version.txt` holds the last released version. A release build passes `-Prelease=true` and uses it as is; every other build has the fixed version `dev-SNAPSHOT`. Jars stamp `Archgate-Api-Version` in their manifest: the release version for release builds, `dev-SNAPSHOT` for every other build.
 
 ## Pre-push hook
 
@@ -108,4 +108,4 @@ It must print nothing.
 
 ## CI
 
-Pull requests and pushes to `main` run the Gradle build with JDK 21. The workflows are generated from a shared template; see [Releasing](releasing.md) for the release and publishing workflows.
+Pull requests and pushes to `dev` and `main` run the Gradle build with JDK 21. The workflows are generated from a shared template; see [Releasing](releasing.md) for the release and publishing workflows.

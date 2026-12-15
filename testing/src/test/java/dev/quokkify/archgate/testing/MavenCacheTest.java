@@ -44,7 +44,7 @@ class MavenCacheTest {
             write(head.resolve("org/example/lib/1.0/lib-1.0.pom"), "pom");
             write(head.resolve("org/example/gone/1.0/gone-1.0.jar.lastUpdated"), "miss");
             write(head.resolve("org/example/gone/resolver-status.properties"), "status");
-            write(head.resolve("dev/quokkify/archgate/archgate-core/0.0.0-SNAPSHOT/archgate-core.jar"), "ours");
+            write(head.resolve("dev/quokkify/archgate/archgate-core/dev-SNAPSHOT/archgate-core.jar"), "ours");
 
             new MavenCache(shared).promote(head);
 
