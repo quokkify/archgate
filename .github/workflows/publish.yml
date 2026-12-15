@@ -302,6 +302,8 @@ jobs:
           set -euo pipefail
           # The job may have waited in the snapshot queue; a newer dev commit publishes its own snapshot.
           tip="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/dev" --jq .object.sha)"
+          # The build does not need the token; keep it away from Gradle.
+          unset GH_TOKEN
           if [ "$SNAPSHOT_SHA" != "$tip" ]; then
             echo "::notice::No snapshot published: $SNAPSHOT_SHA is no longer the tip of dev ($tip)"
             exit 0
