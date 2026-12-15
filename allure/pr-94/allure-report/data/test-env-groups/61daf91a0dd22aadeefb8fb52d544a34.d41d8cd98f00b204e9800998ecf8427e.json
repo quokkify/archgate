@@ -1,0 +1,1 @@
+{"id":"61daf91a0dd22aadeefb8fb52d544a34.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.archgate.cases.archunit.CaseLoadTest.otherServiceConfigurationIsKeyMismatch","name":"Regression guard: two configurations of one service class do not share an index","status":"passed","testResultsByEnv":{"default":"d2cd0b00915f8c2520d8b764f011136e"}}

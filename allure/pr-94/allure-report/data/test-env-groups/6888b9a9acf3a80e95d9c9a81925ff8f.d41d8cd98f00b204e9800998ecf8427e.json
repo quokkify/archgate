@@ -1,0 +1,1 @@
+{"id":"6888b9a9acf3a80e95d9c9a81925ff8f.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.archgate.rules.archunit.testrail.TestRailRulesTest.loadRequestsMatchTheApi","name":"The load reads every suite page, looks up each linked case and the foreign suite once","status":"passed","testResultsByEnv":{"default":"eac5d9aaf3280030b2f4f9744c1b8f33"}}

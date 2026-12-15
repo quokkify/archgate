@@ -1,0 +1,1 @@
+{"id":"ba546baf7d7abf371c2369f69a3887a1.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.archgate.rules.archunit.api.LayerBoundaryRuleTest.ruleInspectsAllClassesWithErrorSeverity","name":"The rule inspects main and test classes with error severity","status":"passed","testResultsByEnv":{"default":"5ff76f9b590e8374c81283bbec81c13a"}}
