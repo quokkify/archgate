@@ -146,7 +146,7 @@ The `Release` workflow cuts `release/X.Y.Z` from `dev` and opens a release pull 
 
 ### What is the first version?
 
-`0.1.0`, forced with a `Release-As: 0.1.0` commit.
+`0.1.0`. Later versions follow from the commit types; the `Release` workflow also takes an exact `version` input when a release needs a specific number.
 
 ### How do I roll back a bad release?
 
