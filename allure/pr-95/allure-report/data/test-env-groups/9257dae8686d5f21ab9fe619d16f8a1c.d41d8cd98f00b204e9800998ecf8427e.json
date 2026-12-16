@@ -1,0 +1,1 @@
+{"id":"9257dae8686d5f21ab9fe619d16f8a1c.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.archgate.cases.archunit.CaseQueryTest.rejectsEmptyAndNonPositiveIds","name":"A query asks for at least one positive id","status":"passed","testResultsByEnv":{"default":"032e5a0a33a5e9469a82a2f6b388ad96"}}
