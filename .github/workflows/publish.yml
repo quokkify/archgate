@@ -151,7 +151,7 @@ jobs:
       cancel-in-progress: false
     steps:
       - name: Check out the commit to publish
-        uses: quokkify/ci-kit/actions/checkout@cbdc0fde9cc131d397113c91cbaceb184188fabc # v5.0.0
+        uses: quokkify/ci-kit/actions/checkout@f0ff470f3a424f4035774d933f00d906965b6ed2 # v5.1.0
         with:
           ref: ${{ needs.resolve.outputs.ref }}
           fetch-depth: 0
