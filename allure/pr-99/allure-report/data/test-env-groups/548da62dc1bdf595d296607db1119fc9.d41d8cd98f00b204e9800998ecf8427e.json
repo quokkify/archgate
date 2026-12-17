@@ -1,0 +1,1 @@
+{"id":"548da62dc1bdf595d296607db1119fc9.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.archgate.rules.archunit.testrail.TestRailClientTest.failsWithoutCredentialsWhenTheServerIsUnreachable","name":"failsWithoutCredentialsWhenTheServerIsUnreachable","status":"passed","testResultsByEnv":{"default":"5b5d441c72e9707b1db90c789bac90b0"}}
