@@ -1,0 +1,1 @@
+{"id":"d0316635d4aa49b27764a586d790765c.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.archgate.rules.archunit.testplanit.TestPlanItRulesTest.unreachableServerIsUnavailable","name":"An unreachable server gives the service-unavailable signal","status":"passed","testResultsByEnv":{"default":"f449df1c7eb6e5179d5e9e3ec46e2f8a"}}
