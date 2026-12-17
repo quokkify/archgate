@@ -1,1 +1,1 @@
-{"id":"b6179e6e9369ea4ba91757d9e49e6da1.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.archgate.context.archunit.ArchUnitContextTest.constructorDoesNotImport","name":"constructorDoesNotImport","status":"passed","testResultsByEnv":{"default":"cc4c73ae407668f0195089a7121e9b7a"}}
+{"id":"b6179e6e9369ea4ba91757d9e49e6da1.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.archgate.context.archunit.ArchUnitContextTest.constructorDoesNotImport","name":"constructorDoesNotImport","status":"passed","testResultsByEnv":{"default":"843a0c5b25c4e5447f37e5fd05c70ec2"}}
