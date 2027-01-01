@@ -1,0 +1,1 @@
+{"id":"ee2acf7268f74091aec83593d26644e9.d41d8cd98f00b204e9800998ecf8427e","fullName":"dev.quokkify.archgate.cases.archunit.CaseLoadTest.concurrentCallsLoadOnce","name":"Parallel callers share one load","status":"passed","testResultsByEnv":{"default":"1dbd88c4ee97e4c05cbf0357e0ba7d18"}}
